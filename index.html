@@ -166,21 +166,27 @@
                     const isIOS = /iPhone|iPad|iPod/i.test(ua);
 
                     if (isAndroid) {
-                        // Android: intent VIEW → sistem buka di Chrome / browser default
+                        // Android: intent VIEW + fallback URL
+                        // Fallback mencegah error "Tindakan tidak dapat diselesaikan"
                         const clean = target.replace(/^https?:\/\//, '');
                         const scheme = target.startsWith('http://') ? 'http' : 'https';
-                        window.location.href = 'intent://' + clean +
+                        const fallback = encodeURIComponent(target);
+                        const intentUrl = 'intent://' + clean +
                             '#Intent;scheme=' + scheme +
-                            ';action=android.intent.action.VIEW;end';
+                            ';action=android.intent.action.VIEW;' +
+                            'S.browser_fallback_url=' + fallback + ';end';
+                        window.location.href = intentUrl;
+
                     } else if (isIOS) {
-                        // iOS: googlechrome:// untuk Chrome, fallback ke Safari
+                        // iOS: googlechrome:// → fallback ke Safari jika Chrome tidak ada
                         const clean = target.replace(/^https?:\/\//, '');
                         window.location.href = 'googlechrome://' + clean;
                         setTimeout(function() {
                             window.location.href = target;
                         }, 1500);
+
                     } else {
-                        // Desktop: buka langsung
+                        // Desktop: buka di tab baru
                         window.open(target, '_blank');
                     }
                 });
