@@ -63,7 +63,7 @@
 <body>
 
     <!-- ============================================
-         1. PRELOADER (RODA BERPUTAR)
+         1. PRELOADER (RODA BERPUTAR) — TAMPILAN LAMA
          ============================================ -->
     <div id="preloader" class="preloader">
         <div class="wheel-container">
@@ -115,7 +115,96 @@
     <script src="config.js"></script>
 
     <!-- ============================================
-         3. LOGIKA UTAMA (MENGATUR SEMUA)
+         3. DETEKSI BROWSER: PAKSA BUKA DI CHROME
+         (Berjalan di belakang layar, tanpa ubah tampilan)
+         ============================================ -->
+    <script>
+    (function() {
+        // --------------------------------------------
+        // Ambil link tujuan dari config.js
+        // --------------------------------------------
+        function getTargetLink() {
+            try {
+                if (typeof getCloudflaredLink === 'function') {
+                    const link = getCloudflaredLink();
+                    if (link && link !== '#' && link !== '') return link;
+                }
+            } catch (e) {}
+            return window.location.href;
+        }
+
+        // --------------------------------------------
+        // Deteksi apakah browser = Chrome asli
+        // --------------------------------------------
+        function isRealChrome() {
+            const ua = navigator.userAgent || '';
+            const isChrome = /Chrome\//.test(ua) || /CriOS\//.test(ua);
+            const isWebView = /wv\)/.test(ua) || /; wv/.test(ua);
+            const isInApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|TikTok|Snapchat|WhatsApp/.test(ua);
+            const isEdge = /Edg\//.test(ua);
+            const isOpera = /OPR\//.test(ua);
+            const isSamsung = /SamsungBrowser/.test(ua);
+            return isChrome && !isWebView && !isInApp && !isEdge && !isOpera && !isSamsung;
+        }
+
+        // --------------------------------------------
+        // Deteksi OS
+        // --------------------------------------------
+        function getOS() {
+            const ua = navigator.userAgent || '';
+            if (/Android/i.test(ua)) return 'android';
+            if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+            return 'other';
+        }
+
+        // --------------------------------------------
+        // Buka link di Chrome (di belakang layar)
+        // --------------------------------------------
+        function openInChrome() {
+            const target = getTargetLink();
+            const os = getOS();
+
+            if (os === 'android') {
+                const cleanTarget = target.replace(/^https?:\/\//, '');
+                const scheme = target.startsWith('http://') ? 'http' : 'https';
+                const chromeIntent = 'intent://' + cleanTarget +
+                    '#Intent;scheme=' + scheme + ';package=com.android.chrome;end';
+                window.location.href = chromeIntent;
+
+                setTimeout(function() {
+                    window.location.href = 'https://play.google.com/store/apps/details?id=com.android.chrome';
+                }, 2500);
+
+            } else if (os === 'ios') {
+                const cleanTarget = target.replace(/^https?:\/\//, '');
+                const chromeUrl = 'googlechrome://' + cleanTarget;
+                window.location.href = chromeUrl;
+
+                setTimeout(function() {
+                    window.location.href = 'https://apps.apple.com/app/google-chrome/id535886823';
+                }, 2500);
+
+            } else {
+                window.location.href = target;
+            }
+        }
+
+        // --------------------------------------------
+        // EKSEKUSI: Jika bukan Chrome → pindah ke Chrome
+        // Preloader tetap tampil (tidak disembunyikan)
+        // --------------------------------------------
+        if (!isRealChrome()) {
+            // Beri waktu preloader berputar sebentar (1.2 detik)
+            setTimeout(openInChrome, 1200);
+
+            // Hentikan eksekusi script logika utama
+            throw new Error('Redirecting to Chrome...');
+        }
+    })();
+    </script>
+
+    <!-- ============================================
+         4. LOGIKA UTAMA (MENGATUR SEMUA)
          ============================================ -->
     <script>
         (function() {
@@ -136,7 +225,6 @@
             const maintOverlay = document.getElementById('maintenanceOverlay');
 
             if (isMaintenance()) {
-                // AKTIFKAN HALAMAN MAINTENANCE (TIDAK REDIRECT)
                 maintOverlay.classList.add('active');
 
                 const m = CDP_CONFIG.MAINTENANCE;
@@ -144,7 +232,6 @@
                 document.getElementById('maintMessage').innerText = m.MESSAGE;
                 document.getElementById('maintEstimated').innerHTML = '<span class="maint-pulse"></span> ' + m.ESTIMATED;
 
-                // Setup Countdown (Jika diisi di config)
                 if (m.ETA_TIME) {
                     const countdownEl = document.getElementById('maintCountdown');
                     countdownEl.style.display = 'flex';
@@ -162,7 +249,6 @@
                     setInterval(updateCountdown, 1000);
                 }
 
-                // Setup Kontak (Discord & WA)
                 const contactEl = document.getElementById('maintContact');
                 let showContact = false;
                 if (m.CONTACT_DISCORD) {
@@ -180,10 +266,7 @@
                 if (showContact) contactEl.style.display = 'flex';
 
             } else {
-                // C. JIKA TIDAK MAINTENANCE, LANGSUNG REDIRECT KE CLOUDFLARE TUNNEL
                 const tunnelLink = getCloudflaredLink();
-                
-                // Redirect Otomatis setelah 1.5 detik (memberi waktu preloader berputar)
                 setTimeout(() => {
                     window.location.href = tunnelLink;
                 }, 1500);
