@@ -31,34 +31,26 @@
         @media (max-width: 550px) { .wheel-container { width: 170px; height: 170px; } .welcome-text { font-size: 18px; } .preloader-subtext { font-size: 11px; } }
 
         /* ============================================
-           TOMBOL MANUAL (untuk TikTok / WebView)
+           TOMBOL BUKA DI CHROME
            ============================================ */
-        .manual-chrome-btn {
-            display: none;
-            margin-top: 20px;
-            padding: 12px 28px;
+        .chrome-btn {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 13px 32px;
             background: linear-gradient(135deg, #9D4EDD, #a855f7);
             color: #fff;
             text-decoration: none;
             border-radius: 40px;
             font-weight: bold;
             font-size: 14px;
+            letter-spacing: 0.5px;
             box-shadow: 0 5px 20px rgba(168,85,247,0.5);
             border: none;
             cursor: pointer;
-            letter-spacing: 0.5px;
+            transition: transform 0.2s, box-shadow 0.2s;
         }
-        .manual-chrome-btn.show { display: inline-block; }
-        .manual-hint {
-            display: none;
-            margin-top: 14px;
-            font-size: 11px;
-            color: #888;
-            max-width: 280px;
-            text-align: center;
-            line-height: 1.6;
-        }
-        .manual-hint.show { display: block; }
+        .chrome-btn:hover { transform: scale(1.05); box-shadow: 0 8px 25px rgba(168,85,247,0.7); }
+        .chrome-btn:active { transform: scale(0.98); }
 
         /* ============================================
            HALAMAN MAINTENANCE
@@ -87,13 +79,13 @@
         .maintenance-footer { margin-top: 25px; padding-top: 20px; border-top: 1px solid rgba(168,85,247,0.2); font-size: 0.7rem; color: #666; }
         .maint-pulse { display: inline-block; width: 10px; height: 10px; background: #ff0050; border-radius: 50%; margin-right: 8px; animation: pulseDot 1.5s ease-in-out infinite; vertical-align: middle; }
         @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
-        @media (max-width: 550px) { .maintenance-content { padding: 35px 20px 30px; border-radius: 24px; } .maintenance-icon { font-size: 3.5rem; } .maintenance-title { font-size: 1.4rem; } .maintenance-message { font-size: 0.9rem; } .maintenance-estimated { font-size: 0.75rem; padding: 6px 16px; } .countdown-box { min-width: 60px; padding: 10px 12px; } .countdown-num { font-size: 1.3rem; } .countdown-label { font-size: 0.55rem; } .maint-btn { padding: 8px 18px; font-size: 0.75rem; } }
+        @media (max-width: 550px) { .maintenance-content { padding: 35px 20px 30px; border-radius: 24px; } .maintenance-icon { font-size: 3.5rem; } .maintenance-title { font-size: 1.4rem; } .maintenance-message { font-size: 0.9rem; } .maintenance-estimated { font-size: 0.75rem; padding: 6px 16px; } .countdown-box { min-width: 60px; padding: 10px 12px; } .countdown-num { font-size: 1.3rem; } .countdown-label { font-size: 0.55rem; } .maint-btn { padding: 8px 18px; font-size: 0.75rem; } .chrome-btn { padding: 11px 26px; font-size: 13px; } }
     </style>
 </head>
 <body>
 
     <!-- ============================================
-         1. PRELOADER (RODA BERPUTAR) — TAMPILAN LAMA
+         1. PRELOADER (RODA BERPUTAR)
          ============================================ -->
     <div id="preloader" class="preloader">
         <div class="wheel-container">
@@ -110,13 +102,10 @@
         <div class="welcome-text">WELCOME TO CDP</div>
         <div class="preloader-subtext">⚡ CDP OFFICIAL ⚡</div>
         <div class="glowing-line"></div>
-        <div id="preloaderRedirectText" style="color:#888;font-size:12px;margin-top:12px;">Redirecting...</div>
+        <div style="color:#888;font-size:12px;margin-top:12px;">Redirecting...</div>
 
-        <!-- Tombol manual (hanya muncul di TikTok/WebView tertentu) -->
-        <a id="manualChromeBtn" class="manual-chrome-btn" href="#">🌐 BUKA DI CHROME</a>
-        <div id="manualHint" class="manual-hint">
-            Jika tombol tidak berfungsi, tap ikon <b>⋯</b> di pojok kanan atas lalu pilih <b>"Buka di browser"</b>
-        </div>
+        <!-- Tombol buka di Chrome -->
+        <a id="chromeBtn" class="chrome-btn" href="#">🌐 BUKA DI CHROME</a>
     </div>
 
     <!-- ============================================
@@ -151,187 +140,56 @@
     <script src="config.js"></script>
 
     <!-- ============================================
-         3. DETEKSI BROWSER: PAKSA BUKA DI CHROME
-         - Chrome asli      : lanjut normal
-         - TikTok / WebView : tampilkan tombol manual (tap untuk buka Chrome)
-         - WebView lain     : coba auto-redirect, lalu tombol manual juga
-         ============================================ -->
-    <script>
-    (function() {
-        // --------------------------------------------
-        // Ambil link tujuan dari config.js
-        // --------------------------------------------
-        function getTargetLink() {
-            try {
-                if (typeof getCloudflaredLink === 'function') {
-                    const link = getCloudflaredLink();
-                    if (link && link !== '#' && link !== '') return link;
-                }
-            } catch (e) {}
-            return window.location.href;
-        }
-
-        // --------------------------------------------
-        // Deteksi Chrome asli
-        // --------------------------------------------
-        function isRealChrome() {
-            const ua = navigator.userAgent || '';
-            const isChrome = /Chrome\//.test(ua) || /CriOS\//.test(ua);
-            const isWebView = /wv\)/.test(ua) || /; wv/.test(ua);
-            const isInApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|TikTok|Snapchat|WhatsApp/.test(ua);
-            const isEdge = /Edg\//.test(ua);
-            const isOpera = /OPR\//.test(ua);
-            const isSamsung = /SamsungBrowser/.test(ua);
-            return isChrome && !isWebView && !isInApp && !isEdge && !isOpera && !isSamsung;
-        }
-
-        // --------------------------------------------
-        // Deteksi TikTok WebView
-        // --------------------------------------------
-        function isTikTokWebView() {
-            const ua = navigator.userAgent || '';
-            return /TikTok|Bytedance|musical_ly|aweme|ByteLocale/.test(ua) ||
-                   (window.navigator && /TikTok/i.test(navigator.userAgent));
-        }
-
-        // --------------------------------------------
-        // Deteksi OS
-        // --------------------------------------------
-        function getOS() {
-            const ua = navigator.userAgent || '';
-            if (/Android/i.test(ua)) return 'android';
-            if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
-            return 'other';
-        }
-
-        // --------------------------------------------
-        // Bangun URL untuk buka di browser eksternal
-        // (tidak hardcode package Chrome agar kompatibel
-        //  dengan perangkat tanpa Chrome)
-        // --------------------------------------------
-        function buildExternalUrl(target) {
-            const os = getOS();
-            const cleanTarget = target.replace(/^https?:\/\//, '');
-            const scheme = target.startsWith('http://') ? 'http' : 'https';
-
-            if (os === 'android') {
-                // Intent VIEW → sistem pilih browser default / Chrome
-                return 'intent://' + cleanTarget +
-                    '#Intent;scheme=' + scheme +
-                    ';action=android.intent.action.VIEW;end';
-            }
-            if (os === 'ios') {
-                // TikTok iOS WebView mendukung x-safari-https
-                return 'x-safari-' + scheme + '://' + cleanTarget;
-            }
-            return target;
-        }
-
-        // --------------------------------------------
-        // Auto redirect (untuk WebView non-TikTok)
-        // --------------------------------------------
-        function openExternal(target) {
-            const os = getOS();
-            const url = buildExternalUrl(target);
-
-            if (os === 'android') {
-                window.location.href = url;
-                setTimeout(function() {
-                    window.location.href = 'https://play.google.com/store/apps/details?id=com.android.chrome';
-                }, 2500);
-            } else if (os === 'ios') {
-                window.location.href = url;
-                setTimeout(function() {
-                    window.location.href = 'https://apps.apple.com/app/google-chrome/id535886823';
-                }, 2500);
-            } else {
-                window.location.href = target;
-            }
-        }
-
-        // --------------------------------------------
-        // Tampilkan tombol manual (untuk TikTok)
-        // --------------------------------------------
-        function showManualButton(target) {
-            const btn = document.getElementById('manualChromeBtn');
-            const hint = document.getElementById('manualHint');
-            const redirectText = document.getElementById('preloaderRedirectText');
-
-            if (redirectText) redirectText.style.display = 'none';
-
-            if (btn) {
-                btn.href = buildExternalUrl(target);
-                btn.classList.add('show');
-                // Fallback jika href intent tidak diproses:
-                // saat diklik, coba juga window.location (beberapa WebView
-                // baru memproses setelah user gesture)
-                btn.addEventListener('click', function() {
-                    // Biarkan href diproses dulu oleh sistem;
-                    // fallback setelah 1 detik jika masih di halaman
-                    setTimeout(function() {
-                        if (!document.hidden) {
-                            window.location.href = target;
-                        }
-                    }, 1000);
-                });
-            }
-            if (hint) hint.classList.add('show');
-        }
-
-        // --------------------------------------------
-        // EKSEKUSI
-        // --------------------------------------------
-        if (!isRealChrome()) {
-            const target = getTargetLink();
-
-            if (isTikTokWebView()) {
-                // TikTok: TIDAK auto-redirect (akan diblokir).
-                // Tampilkan tombol manual di dalam preloader.
-                // Preloader tetap tampil seperti biasa.
-                showManualButton(target);
-            } else {
-                // WebView lain (FB/IG/WA/dll): coba auto-redirect,
-                // dan tetap sediakan tombol manual sebagai fallback.
-                setTimeout(function() {
-                    openExternal(target);
-                }, 1200);
-                // Tampilkan tombol manual juga setelah 2.5 detik
-                // jika user masih di halaman
-                setTimeout(function() {
-                    if (!document.hidden) {
-                        showManualButton(target);
-                    }
-                }, 2500);
-            }
-
-            // Hentikan eksekusi script logika utama
-            throw new Error('Redirecting to Chrome...');
-        }
-    })();
-    </script>
-
-    <!-- ============================================
-         4. LOGIKA UTAMA (MENGATUR SEMUA)
+         3. LOGIKA UTAMA
          ============================================ -->
     <script>
         (function() {
-            // A. SEMBUNYIKAN PRELOADER
-            const preloader = document.getElementById('preloader');
-            let isHidden = false;
-            function hidePreloader() {
-                if (isHidden) return;
-                isHidden = true;
-                preloader.classList.add('hide');
-                setTimeout(() => { preloader.style.display = 'none'; }, 700);
-            }
-            if (document.readyState === 'complete') { setTimeout(hidePreloader, 300); } 
-            else { window.addEventListener('load', () => setTimeout(hidePreloader, 300)); }
-            setTimeout(hidePreloader, 3000);
+            // A. RODA DIBIARKAN MUTER TERUS (preloader tidak disembunyikan)
 
-            // B. CEK MAINTENANCE DARI CONFIG.JS
+            // B. SETUP TOMBOL BUKA DI CHROME
+            const chromeBtn = document.getElementById('chromeBtn');
+            if (chromeBtn) {
+                chromeBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    // Ambil link tujuan dari config.js
+                    let target = window.location.href;
+                    try {
+                        if (typeof getCloudflaredLink === 'function') {
+                            const link = getCloudflaredLink();
+                            if (link && link !== '#' && link !== '') target = link;
+                        }
+                    } catch (err) {}
+
+                    const ua = navigator.userAgent || '';
+                    const isAndroid = /Android/i.test(ua);
+                    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+
+                    if (isAndroid) {
+                        // Android: intent VIEW → sistem buka di Chrome / browser default
+                        const clean = target.replace(/^https?:\/\//, '');
+                        const scheme = target.startsWith('http://') ? 'http' : 'https';
+                        window.location.href = 'intent://' + clean +
+                            '#Intent;scheme=' + scheme +
+                            ';action=android.intent.action.VIEW;end';
+                    } else if (isIOS) {
+                        // iOS: googlechrome:// untuk Chrome, fallback ke Safari
+                        const clean = target.replace(/^https?:\/\//, '');
+                        window.location.href = 'googlechrome://' + clean;
+                        setTimeout(function() {
+                            window.location.href = target;
+                        }, 1500);
+                    } else {
+                        // Desktop: buka langsung
+                        window.open(target, '_blank');
+                    }
+                });
+            }
+
+            // C. CEK MAINTENANCE DARI CONFIG.JS
             const maintOverlay = document.getElementById('maintenanceOverlay');
 
-            if (isMaintenance()) {
+            if (typeof isMaintenance === 'function' && isMaintenance()) {
                 maintOverlay.classList.add('active');
 
                 const m = CDP_CONFIG.MAINTENANCE;
@@ -371,14 +229,7 @@
                     document.getElementById('maintWaBtn').style.display = 'none';
                 }
                 if (showContact) contactEl.style.display = 'flex';
-
-            } else {
-                const tunnelLink = getCloudflaredLink();
-                setTimeout(() => {
-                    window.location.href = tunnelLink;
-                }, 1500);
             }
-
         })();
     </script>
 </body>
